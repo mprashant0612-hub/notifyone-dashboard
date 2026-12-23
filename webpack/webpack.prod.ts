@@ -10,14 +10,15 @@ module.exports = {
     publicPath: '/communication/', // The ending slash is only to be used in production
     globalObject: 'self',
     clean: true,
-    module: {
-      rules: [
-        {
-          test: /\.(css|scss|sass)$/,
-          use: [MiniCssExtractPlugin.loader, 'css-loader', 'postcss-loader'],
-        },
-      ],
-    },
+  },
+  module: {
+    rules: [
+      {
+        test: /\.css$/,
+        // Replaces the style-loader rule from webpack.common.ts.
+        use: [MiniCssExtractPlugin.loader, 'css-loader', 'postcss-loader'],
+      },
+    ],
   },
   plugins: [
     new webpack.DefinePlugin({
