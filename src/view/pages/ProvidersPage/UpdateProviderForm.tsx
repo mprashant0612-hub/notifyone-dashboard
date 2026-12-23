@@ -5,6 +5,7 @@ import { RootState } from 'src/store';
 import { Spin } from 'antd';
 import {
   fetchUpdateProvidersFormStructure,
+  resetProvidersForm,
   updateProvider,
 } from 'src/store/actions/actions';
 const UpdateProviderForm = ({
@@ -33,6 +34,9 @@ const UpdateProviderForm = ({
 
   useEffect(() => {
     dispatch(fetchUpdateProvidersFormStructure(uniqueIdentifier));
+    return () => {
+      dispatch(resetProvidersForm());
+    };
   }, []);
 
   return (

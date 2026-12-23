@@ -36,10 +36,10 @@ const AddProviderForm = ({
 
   useEffect(() => {
     dispatch(fetchAddProvidersFormStructure(channelCode, providerCode));
+    // Without this, the next form starts from this provider's structure and
+    // keeps its values.
     return () => {
-      if (Object.keys(formStructure)?.length) {
-        dispatch(resetProvidersForm());
-      }
+      dispatch(resetProvidersForm());
     };
   }, []);
 
