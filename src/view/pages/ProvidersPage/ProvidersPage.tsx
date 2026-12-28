@@ -11,6 +11,7 @@ import './providers.css';
 import ProvidersTable from './ProvidersTable';
 import AddProvider from './AddProvider';
 import UpdateProviderForm from './UpdateProviderForm';
+import SendTestEmail from './SendTestEmail';
 
 const { Title, Text } = Typography;
 
@@ -116,6 +117,12 @@ const ProvidersPage = () => {
                   setUpdateProviderDrawer(false);
                   dispatch(resetProvidersForm());
                 }}
+              />
+            )}
+            {updateProviderDrawer && updateProvider?.channel === 'email' && (
+              <SendTestEmail
+                key={updateProvider.unique_identifier}
+                uniqueIdentifier={updateProvider.unique_identifier}
               />
             )}
           </Space>
