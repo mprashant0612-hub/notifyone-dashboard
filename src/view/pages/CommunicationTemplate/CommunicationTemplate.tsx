@@ -36,6 +36,8 @@ import {
 } from 'src/store/actions/emailEvents';
 import { RootState } from 'src/store';
 import { regExp } from './utils';
+import EmailPreview, { EMAIL_PREVIEW_FRAME } from './EmailPreview';
+import { MJML_STARTER } from './starterTemplate';
 import { commonEventDetailType } from '../../components/types';
 import {
   detailHeaderType,
@@ -380,7 +382,11 @@ const CommunicationTemplate: React.FC<CommunicationTemplateProps> = ({
   };
 
   function printPdf() {
-    const input = document.getElementById('divToPrint');
+    const frame = document.getElementById(
+      EMAIL_PREVIEW_FRAME
+    ) as HTMLIFrameElement | null;
+    const input =
+      frame?.contentDocument?.body || document.getElementById('divToPrint');
     // Add allowTaint when working in production
     // Set logging true when you need logs ⬇️
     html2canvas(input, { useCORS: true }).then((canvas: HTMLCanvasElement) => {
@@ -641,6 +647,18 @@ const CommunicationTemplate: React.FC<CommunicationTemplateProps> = ({
         <Col span={4}>
           <span className="required">{detailsHeader()}</span>
         </Col>
+        {showHTMLType && !eventDetails.event_text && (
+          <Col span={20} className="text-right">
+            <Button
+              type={ButtonType.Primary}
+              onClick={() =>
+                setEventDetails({ ...eventDetails, event_text: MJML_STARTER })
+              }
+            >
+              Use MJML starter
+            </Button>
+          </Col>
+        )}
       </Row>
       <Row className="mt-4">
         <Col span={24}>
@@ -773,27 +791,7 @@ const CommunicationTemplate: React.FC<CommunicationTemplateProps> = ({
               <Fragment>
                 {emailError === '' && emailPreview && (
                   <Col span={24}>
-                    <div
-                      ref={ref}
-                      id="divToPrint"
-                      className={getPreviewHeaderClassName()}
-                    >
-                      {showHTMLType && preview && (
-                        <div
-                          className="text-center px-2 py-2 text-lg mx-auto"
-                          dangerouslySetInnerHTML={{
-                            __html: previewHeader,
-                          }}
-                        />
-                      )}
-                      <div
-                        className={getPreviewClassName()}
-                        dangerouslySetInnerHTML={{
-                          __html: preview,
-                        }}
-                      />
-                    </div>
-                    <span>{!showHTMLType && preview?.length}</span>
+                    <EmailPreview subject={previewHeader} html={preview} />
                   </Col>
                 )}
               </Fragment>
