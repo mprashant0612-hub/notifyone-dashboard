@@ -20,6 +20,9 @@ const HomePage = lazy(() => import('src/view/pages/HomePage/HomePage'));
 const ProvidersPage = lazy(
   () => import('src/view/pages/ProvidersPage/ProvidersPage')
 );
+const ComponentsPage = lazy(
+  () => import('src/view/pages/ComponentsPage/ComponentsPage')
+);
 const AppsListPage = lazy(() => import('src/view/pages/AppsListPage/AppsList'));
 const ActivityFeed = lazy(
   () => import('src/view/pages/ActivityFeedPage/ActivityFeed')
@@ -55,6 +58,7 @@ const AppRoutes: React.FC<AppRouteProps> = () => {
           </Route>
 
           <Route path="providers" element={<ProvidersPage />} />
+          <Route path="components" element={<ComponentsPage />} />
 
           <Route path="template/sms/:id" element={<Communication />} />
           <Route path="template/transaction/:id" element={<Communication />} />

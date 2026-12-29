@@ -1,16 +1,7 @@
 import React, { Fragment, useEffect, useState } from 'react';
 import Editor from '@monaco-editor/react';
 import './communication.css';
-import {
-  Col,
-  Divider,
-  Input,
-  Row,
-  Select,
-  Modal,
-  Switch,
-  Popconfirm,
-} from 'antd';
+import { Col, Divider, Input, Row, Select, Switch, Popconfirm } from 'antd';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import html2canvas from 'html2canvas';
@@ -28,16 +19,14 @@ import {
 } from 'src/store/actions/pushNotificationEvents';
 import { updateWhatsAppEvent } from 'src/store/actions/whatsappEvents';
 import {
-  clearEmailTemplate,
-  fetchSingleEmailEvent,
   previewEmailEvent,
-  previewEmailTemplate,
   updateEmailEvent,
 } from 'src/store/actions/emailEvents';
 import { RootState } from 'src/store';
 import { regExp } from './utils';
 import EmailPreview, { EMAIL_PREVIEW_FRAME } from './EmailPreview';
 import { MJML_STARTER } from './starterTemplate';
+import InsertComponent, { insertComponent } from './InsertComponent';
 import { commonEventDetailType } from '../../components/types';
 import {
   detailHeaderType,
@@ -67,11 +56,9 @@ const CommunicationTemplate: React.FC<CommunicationTemplateProps> = ({
   const intl = useIntl();
   const [payloads, setPayloads] = useState({});
   const [preview, setPreview] = useState('');
-  const [templatePreview, setTemplatePreview] = useState('');
   const [previewHeader, setPreviewHeader] = useState('');
   const [shouldShowPreview, setShouldShowPreview] = useState(false);
   const navigate = useNavigate();
-  const [showModal, setShowModal] = useState(false);
   const dispatch = useDispatch();
 
   const loadingEmailPreview = useSelector(
@@ -99,12 +86,6 @@ const CommunicationTemplate: React.FC<CommunicationTemplateProps> = ({
   const smsError = useSelector((state: RootState) => state.smsEvents?.error);
   const pushNotificationError = useSelector(
     (state: RootState) => state.pushNotificationEvents?.error
-  );
-  const includedTemplatePreview = useSelector(
-    (state: RootState) => state.emailEvents?.included_previews[0]
-  );
-  const selectIncludedTemplate = useSelector(
-    (state: RootState) => state?.emailEvents?.included_templates[0]
   );
 
   const ref = React.createRef<HTMLDivElement>();
@@ -185,22 +166,6 @@ const CommunicationTemplate: React.FC<CommunicationTemplateProps> = ({
       setPayloads(mergedPayload);
     }
   }, [eventDetails.event_text, eventDetails?.data]);
-
-  useEffect(() => {
-    if (selectIncludedTemplate) {
-      return setShowModal(true);
-    }
-
-    setShowModal(false);
-  }, [selectIncludedTemplate]);
-
-  useEffect(() => {
-    if (selectIncludedTemplate && selectIncludedTemplate?.content) {
-      setTemplatePreview(emailPreview?.content);
-    }
-
-    setTemplatePreview('');
-  }, [includedTemplatePreview]);
 
   const showHTMLType = eventDetails.event_type === COMMUNICATION_TYPE.Email;
   const showPushNotificationType =
@@ -366,19 +331,6 @@ const CommunicationTemplate: React.FC<CommunicationTemplateProps> = ({
 
     dispatch(removeToCurrentEvent());
     navigate(`/templates${redirect}`);
-  };
-
-  const onInclude = (option: any) => {
-    return dispatch(fetchSingleEmailEvent(option));
-  };
-
-  const closeModal = () => {
-    setShowModal(false);
-    dispatch(clearEmailTemplate());
-  };
-
-  const onPreviewEmailTemplate = () => {
-    dispatch(previewEmailTemplate(selectIncludedTemplate));
   };
 
   function printPdf() {
@@ -618,30 +570,26 @@ const CommunicationTemplate: React.FC<CommunicationTemplateProps> = ({
             </Col>
           </>
         )}
-        {eventDetails &&
-          eventDetails.event_type === COMMUNICATION_TYPE.Email && (
-            <>
-              <Col xs={12} sm={12} md={4}>
-                <FormattedMessage id="select_include" />
-              </Col>
-              <Col xs={12} sm={12} md={8}>
-                <Select
-                  defaultValue="Select include"
-                  style={{ minWidth: '100%', maxWidth: '100%' }}
-                  disabled={false}
-                  onChange={onInclude}
-                >
-                  {eventDetails.includes?.map((include: any) => {
-                    return (
-                      <Option key={include.id} value={include.id}>
-                        {include.name}
-                      </Option>
-                    );
-                  })}
-                </Select>
-              </Col>
-            </>
-          )}
+        {showHTMLType && (
+          <>
+            <Col xs={12} sm={12} md={4}>
+              Components
+            </Col>
+            <Col xs={12} sm={12} md={8}>
+              <InsertComponent
+                onInsert={(name) =>
+                  setEventDetails({
+                    ...eventDetails,
+                    event_text: insertComponent(
+                      String(eventDetails.event_text || ''),
+                      name
+                    ),
+                  })
+                }
+              />
+            </Col>
+          </>
+        )}
       </Row>
       <Row className="mt-4">
         <Col span={4}>
@@ -845,114 +793,6 @@ const CommunicationTemplate: React.FC<CommunicationTemplateProps> = ({
           </Button>
         </Col>
       </Row>
-
-      {selectIncludedTemplate && (
-        <Modal
-          title="Modal"
-          centered
-          visible={showModal}
-          onCancel={closeModal}
-          width={700}
-          footer={
-            <Row gutter={[16, 10]} align="middle" justify="end">
-              <Col span={4}>
-                <Button
-                  className="min-w-[84px]"
-                  onClick={closeModal}
-                  type={ButtonType.Danger}
-                >
-                  <FormattedMessage id="back" />
-                </Button>
-              </Col>
-              <Col span={4}>
-                <Button
-                  className="min-w-[84px]"
-                  onClick={onPreviewEmailTemplate}
-                  type={ButtonType.Primary}
-                >
-                  <FormattedMessage id="preview" />
-                </Button>
-              </Col>
-            </Row>
-          }
-        >
-          <Row gutter={[16, 10]}>
-            <Col xs={12} sm={12} md={4}>
-              <FormattedMessage id="name" />
-            </Col>
-            <Col xs={12} sm={12} md={8}>
-              <Input
-                value={selectIncludedTemplate.name}
-                placeholder={'Enter name'}
-                maxLength={MAX_INPUT_LIMIT}
-              />
-            </Col>
-
-            <Col xs={12} sm={12} md={4}>
-              <FormattedMessage id="select_include" />
-            </Col>
-            <Col xs={12} sm={12} md={8}>
-              <Select
-                defaultValue="Select include"
-                style={{ minWidth: '100%', maxWidth: '100%' }}
-                disabled={selectIncludedTemplate.includes?.length <= 0}
-                onChange={onInclude}
-              >
-                {selectIncludedTemplate.includes?.map((include: any) => {
-                  return (
-                    <Option key={include.id} value={include.id}>
-                      {include.name}
-                    </Option>
-                  );
-                })}
-              </Select>
-            </Col>
-            <Col xs={12} sm={12} md={4}>
-              <FormattedMessage id="description" />
-            </Col>
-            <Col xs={12} sm={12} md={8}>
-              <Input
-                placeholder={intl.formatMessage({ id: 'enter_description' })}
-                value={selectIncludedTemplate.description}
-                onChange={(event) =>
-                  updateEventDetails('input', 'description', event)
-                }
-              />
-            </Col>
-            <Col xs={12} sm={12} md={4}>
-              <FormattedMessage id="trigger_limit" />
-            </Col>
-            <Col xs={12} sm={12} md={8}>
-              <Input
-                type="number"
-                placeholder={intl.formatMessage({ id: 'enter_trigger_limit' })}
-                maxLength={MAX_INPUT_LIMIT}
-              />
-            </Col>
-          </Row>
-          <Row className="mt-4">
-            <Col span={24}>
-              <Input.TextArea
-                autoSize={{ minRows: 4, maxRows: 10 }}
-                placeholder={intl.formatMessage({
-                  id: 'event_text_or_content',
-                })}
-                value={selectIncludedTemplate?.content}
-                showCount
-              />
-            </Col>
-          </Row>
-          <Row>
-            <Col>
-              <div
-                dangerouslySetInnerHTML={{
-                  __html: templatePreview,
-                }}
-              />
-            </Col>
-          </Row>
-        </Modal>
-      )}
     </div>
   );
 };

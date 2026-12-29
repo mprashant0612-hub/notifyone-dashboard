@@ -86,6 +86,11 @@ const menuItems = [
       ]
     ),
     getItem(
+      'components',
+      <Link to="/components">Email Components</Link>,
+      <CodeSandboxOutlined />
+    ),
+    getItem(
       'create_event',
       <Link to="/new/event">New Event</Link>,
       <FileAddOutlined />
@@ -157,6 +162,10 @@ const SideNav = ({ collapsed, setCollapsed }: SideNavProps) => {
         highlightedMenu = ['templates', 'email'];
         break;
 
+      case '/components':
+        highlightedMenu = ['components'];
+        break;
+
       case '/new/event':
         highlightedMenu = ['create_event'];
         break;
@@ -200,6 +209,7 @@ const SideNav = ({ collapsed, setCollapsed }: SideNavProps) => {
         expandedMenu = ['events', 'templates'];
         break;
 
+      case '/components':
       case '/new/event':
         expandedMenu = ['events'];
         break;
