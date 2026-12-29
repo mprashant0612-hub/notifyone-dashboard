@@ -1,5 +1,14 @@
 import React, { useState } from 'react';
-import { Alert, Button, Drawer, Input, Space, Typography } from 'antd';
+import {
+  Alert,
+  Button,
+  Drawer,
+  Input,
+  Popconfirm,
+  Space,
+  Tag,
+  Typography,
+} from 'antd';
 import { toast } from 'react-toastify';
 import EmailPreview from '../CommunicationTemplate/EmailPreview';
 import {
@@ -12,6 +21,8 @@ import {
 } from './api';
 
 export const includeTag = (name: string) => `{% include "${name}" %}`;
+
+const emails = (count: number) => (count === 1 ? '1 email' : `${count} emails`);
 
 const NEW_CONTENT = `<mj-section>
   <mj-column>
@@ -38,6 +49,10 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
   const [previews, setPreviews] = useState<ComponentPreview[] | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+
+  const affected = (component?.used_by || []).map(
+    (email) => `${email.app_name} / ${email.event_name}`
+  );
 
   const run = (request: Promise<unknown>) => {
     setBusy(true);
@@ -74,6 +89,16 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
       onClose={onClose}
     >
       <Space direction="vertical" style={{ width: '100%' }}>
+        {affected.length > 0 && (
+          <Alert
+            type="warning"
+            showIcon
+            message={`A change here also changes ${emails(affected.length)}`}
+            description={affected.map((email) => (
+              <Tag key={email}>{email}</Tag>
+            ))}
+          />
+        )}
         <Input
           addonBefore="Name"
           placeholder="For example: header"
@@ -110,16 +135,33 @@ const ComponentEditor: React.FC<ComponentEditorProps> = ({
             <Button loading={busy} onClick={preview}>
               Preview
             </Button>
-            <Button
-              type="primary"
-              loading={busy}
+            <Popconfirm
+              title={
+                affected.length ? (
+                  <>
+                    This changes {emails(affected.length)}:
+                    {affected.map((email) => (
+                      <div key={email}>{email}</div>
+                    ))}
+                  </>
+                ) : (
+                  'No email uses it yet. Save?'
+                )
+              }
+              okText="Save"
               disabled={previews === null}
-              onClick={save}
+              onConfirm={save}
             >
-              Save
-            </Button>
+              <Button
+                type="primary"
+                loading={busy}
+                disabled={previews === null}
+              >
+                Save
+              </Button>
+            </Popconfirm>
             <Typography.Text type="secondary">
-              Saving changes every email that uses it. Preview first.
+              Preview to enable Save.
             </Typography.Text>
           </Space>
         ) : (
